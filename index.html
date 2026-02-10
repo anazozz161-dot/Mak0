@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MAK TV Ultimate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --accent: #ff0055;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gradient-main: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--gradient-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 90px;
+        }
+
+        /* --- شاشة الترحيب --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #020617;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease-out;
+        }
+
+        .splash-content {
+            position: relative;
+            text-align: center;
+        }
+
+        .splash-logo {
+            font-size: 50px;
+            font-weight: 900;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .loader-ring {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        /* --- الهيدر --- */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: var(--glass-border);
+            padding: 15px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap; /* للسماح بالنزول سطر اذا الشاشة صغيرة جدا */
+            gap: 10px;
+        }
+
+        .brand-name {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .brand-name span { color: var(--primary); }
+        .brand-name i { font-size: 0.8em; color: var(--accent); }
+
+        /* أزرار التيليجرام المعدلة */
+        .telegram-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tg-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* تم إزالة العرض الثابت للسماح للنص بالظهور */
+            padding: 0 12px; 
+            height: 34px;
+            border-radius: 20px; /* شكل بيضاوي */
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: var(--glass-border);
+            font-size: 11px; /* خط أصغر ليناسب الموبايل */
+            font-weight: 700;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        .tg-btn.main {
+            background: linear-gradient(135deg, #1e3a8a, var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(58, 123, 213, 0.3);
+        }
+        
+        .tg-btn.movies {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+        }
+        .tg-btn:hover { transform: translateY(-2px); }
+
+        /* --- البحث --- */
+        .search-wrapper {
+            position: relative;
+            margin-top: 5px;
+        }
+        .search-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 45px 12px 20px;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.2);
+        }
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* --- التابات --- */
+        .tabs-container {
+            padding: 10px 15px;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: var(--glass-border);
+        }
+        .tabs-wrapper {
+            display: flex;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 4px;
+            position: relative;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        .tab.active {
+            color: #fff;
+            background: var(--primary);
+            box-shadow: 0 2px 10px rgba(0, 210, 255, 0.3);
+        }
+        .count-badge {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 10px;
+        }
+
+        /* --- القائمة --- */
+        .list-container {
+            padding: 20px 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* المجموعات */
+        .group-wrapper {
+            margin-bottom: 12px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: var(--glass-border);
+            transition: all 0.3s;
+        }
+
+        .group-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: rgba(255,255,255,0.02);
+            transition: background 0.3s;
+        }
+        
+        .group-header:hover { background: rgba(255,255,255,0.05); }
+
+        .group-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .group-icon-box {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(0, 210, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .group-arrow {
+            color: var(--text-muted);
+            transition: transform 0.3s;
+        }
+
+        .group-header.active .group-arrow { transform: rotate(-180deg); color: var(--primary); }
+        .group-header.active { border-bottom: var(--glass-border); }
+
+        .group-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0, 1, 0, 1);
+        }
+        .group-content.show { max-height: 3000px; }
+
+        /* كروت القنوات */
+        .channel-item {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.2s;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .channel-item:last-child { border-bottom: none; }
+
+        .channel-item:hover {
+            background: rgba(0, 210, 255, 0.05);
+            padding-right: 20px;
+        }
+
+        .item-content {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .icon-box {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+            border: var(--glass-border);
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .info {
+            text-align: right;
+            flex: 1;
+        }
+        
+        .info h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .info p {
+            margin: 0;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .play-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 12px;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.3s;
+            position: absolute;
+            left: 15px;
+        }
+
+        .channel-item:hover .play-indicator {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* إشعار (Toast) */
+        #toast {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 14px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            border: 1px solid var(--primary);
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-width: 200px;
+            justify-content: center;
+        }
+        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        #toast i { color: var(--primary); }
+
+        .empty-msg {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border: 1px dashed rgba(255,255,255,0.1);
+            margin-top: 20px;
+        }
+
+        /* --- التوقيع --- */
+        .footer-signature {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(5px);
+            text-align: center;
+            padding: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: var(--glass-border);
+            z-index: 90;
+        }
+        .footer-signature span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">MAK TV</div>
+            <div class="loader-ring"></div>
+        </div>
+    </div>
+
+    <div id="toast">
+        <i class="fas fa-play-circle fa-lg"></i>
+        <div style="text-align: right;">
+            <div style="font-size: 12px; color: #94a3b8;">جاري الفتح في VLC</div>
+            <span id="toast-msg" style="font-weight: 700;">اسم القناة</span>
+        </div>
+    </div>
+
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand-name">
+                <i class="fas fa-layer-group"></i> MAK <span>TV</span>
+            </div>
+            
+            <div class="telegram-group">
+                <a href="https://t.me/MAK_16" target="_blank" class="tg-btn main">
+                    <i class="fab fa-telegram-plane"></i> <span>القناة الرئيسية</span>
+                </a>
+                <a href="https://t.me/AllAM_TV74" target="_blank" class="tg-btn movies">
+                    <i class="fas fa-film"></i> <span>قناة الأفلام</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن قناة..." onkeyup="handleSearch()">
+        </div>
+    </header>
+
+    <div class="tabs-container">
+        <div class="tabs-wrapper">
+            <div class="tab active" onclick="setTab('live')">
+                <i class="fas fa-broadcast-tower"></i> بث مباشر <span class="count-badge" id="count-live">0</span>
+            </div>
+            <div class="tab" onclick="setTab('entertainment')">
+                <i class="fas fa-ticket-alt"></i> ترفيه <span class="count-badge" id="count-ent">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="list-content" class="list-container"></div>
+
+    <footer class="footer-signature">
+        Designed by <span>MOATAZ AllAM</span>
+    </footer>
+
+    <script>
+        // --- البيانات ---
+        const channels = [
+            // STARZ PLAY
+            { id: 'sp1', type: 'live', group: 'Starz Play', name: 'STARZ PLAY 1', cat: 'Series', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222670.m3u8' },
+            { id: 'sp2', type: 'live', group: 'Starz Play', name: 'STARZ PLAY 2', cat: 'Series', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222671.m3u8' },
+            { id: 'sp3', type: 'live', group: 'Starz Play', name: 'STARZ PLAY 3', cat: 'Series', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222672.m3u8' },
+
+            // BEIN SPORTS
+            { id: 'bn1', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 1', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67338.m3u8' },
+            { id: 'bn2', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 2', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67339.m3u8' },
+            { id: 'bn3', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 3', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67340.m3u8' },
+            { id: 'bn4', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 4', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/196160.m3u8' },
+            { id: 'bn5', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 5', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67342.m3u8' },
+            { id: 'bn6', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 6', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67343.m3u8' },
+            { id: 'bn7', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 7', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67344.m3u8' },
+            { id: 'bn8', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 8', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67345.m3u8' },
+            { id: 'bn9', type: 'live', group: 'beIN Sports', name: 'beIN SPORTS 9', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67346.m3u8' },
+
+            // EIGHT SPORTS
+            { id: '8new1', type: 'live', group: 'Eight Sports', name: 'ثمانية الرياضية 1', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222604.m3u8' },
+            { id: '8new2', type: 'live', group: 'Eight Sports', name: 'ثمانية الرياضية 2', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222607.m3u8' },
+            { id: '8new3', type: 'live', group: 'Eight Sports', name: 'ثمانية الرياضية 3', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222622.m3u8' },
+
+            // ALWAN SPORTS (تم إضافة القنوات الجديدة هنا)
+            { id: 'alw1', type: 'live', group: 'Alwan Sports', name: 'ألوان الرياضية 1', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222219.m3u8' },
+            { id: 'alw2', type: 'live', group: 'Alwan Sports', name: 'ألوان الرياضية 2', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222220.m3u8' },
+            { id: 'alw3', type: 'live', group: 'Alwan Sports', name: 'ألوان الرياضية 3', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222221.m3u8' },
+            { id: 'alw4', type: 'live', group: 'Alwan Sports', name: 'ألوان الرياضية 4', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222222.m3u8' },
+            { id: 'alw5', type: 'live', group: 'Alwan Sports', name: 'ألوان الرياضية 5', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222223.m3u8' },
+            { id: 'alw6', type: 'live', group: 'Alwan Sports', name: 'ألوان الرياضية 6', cat: 'Sports', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222224.m3u8' },
+            
+            // MBC GROUP
+            { id: 'mbc1', type: 'live', group: 'MBC Group', name: 'MBC 1', cat: 'Live TV', link: 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/manifest/audio1/192kbps/audio.m3u8' },
+            { id: 'mbc4', type: 'live', group: 'MBC Group', name: 'MBC 4', cat: 'Live TV', link: 'https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-4/24f134f1cd63db9346439e96b86ca6ed/manifest/video/1080p2400kbps/video.m3u8' },
+            { id: 'mbcm', type: 'live', group: 'MBC Group', name: 'MBC MASR', cat: 'Live TV', link: 'https://shls-masr-enc.edgenextcdn.net/out/v1/d5036cabf11e45bf9d0db410ca135c18/index_51.m3u8' },
+            
+            // INTERNATIONAL
+            { id: 'ad2', type: 'live', group: 'Cups & International', name: 'Abu Dhabi Sports 2', cat: 'Sports', link: 'https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv_enc/abudhabi_sports_2/abudhabi_sports_2_hls_nd/index.m3u8' },
+            { id: 'fifa', type: 'live', group: 'Cups & International', name: 'FIFA TV', cat: 'Sports', link: 'https://shls-live-enc.edgenextcdn.net/out/v1/b0e399f5d80a4f5a84167830f4baea38/index.m3u8' },
+            { id: 'alk1', type: 'live', group: 'Cups & International', name: 'Al KASS 1', cat: 'Sports', link: 'https://liveeu-gcp.alkassdigital.net/alkass2-p/main.m3u8' },
+            
+            // UFC
+            { id: 'ufc', type: 'live', group: 'UFC Fighting', name: 'UFC Live', cat: 'Sports', link: 'http://fl1.moveonjoy.com/UFC/index.m3u8' },
+            
+            // --- ENTERTAINMENT ---
+
+            // beIN Movies
+            { id: 'bx1', type: 'entertainment', group: 'beIN Movies', name: 'beIN MOVIES 1', cat: 'Cinema', link: 'http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/183105?token=SRRQUkALGw8bUFNXBgAHAgMABAAEBQlVCVAFBwIPVgAKBwAABFNfAV8QSEcREERUVFw9XlIUCwEEV1IIDhoWRkFTSmxaBxsPGwNQVFJcDhMZExZeW1MTCgBRVgAFDgQEBgAUEUMKXRcDXBEJDkgUVE1FB0VYV11vVQMVWFRTFglcQ1RfH0FWW2ZWAQgDClITDxNTFRoUWENBRFlfQlpYHxBUUUdBAk1QGwgKEA4IGhNWXhdZQkRIEgtEInQVGhZWSkJdXUAKVlsbCEYREUYaE1xCPUVTRUVCVAcOVEUUDhECFBQRXgJBalpdCgsHB0JYWl8RFQwUAAABRE8TWllaWkZZSmxDCl0XA1wRCQ4Z' },
+            { id: 'bx2', type: 'entertainment', group: 'beIN Movies', name: 'beIN MOVIES 2', cat: 'Cinema', link: 'http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/61099?token=SRRQUkALGw8bUFNXBgAHAgMABAAEBQlVCVAFBwIPVgAKBwAABFNfAV8QSEcREERUVFw9XlIUCwEEV1IIDhoWRkFTSmxaBxsPGwNQVFJcDhMZExZeW1MTCgBRVgAFDgQEBgAUEUMKXRcDXBEJDkgUVE1FB0VYV11vVQMVWFRTFglcQ1RfH0FWW2ZWAQgDClITDxNTFRoUWENBRFlfQlpYHxBUUUdBAk1QGwgKEA4IGhNWXhdZQkRIEgtEInQVGhZWSkJdXUAKVlsbCEYREUYaE1xCPUVTRUVCVAcOVEUUDhECFBQRXgJBalpdCgsHB0JYWl8RFQwUAAABRE8TWllaWkZZSmxDCl0XA1wRCQ4Z' },
+            { id: 'bx3', type: 'entertainment', group: 'beIN Movies', name: 'beIN MOVIES 3', cat: 'Cinema', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67412.m3u8' },
+            { id: 'bx4', type: 'entertainment', group: 'beIN Movies', name: 'beIN MOVIES 4', cat: 'Cinema', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67413.m3u8' },
+
+            // FOX Movies
+            { id: 'fx1', type: 'entertainment', group: 'FOX Movies', name: 'FOX MOVIES', cat: 'Action/Movies', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67369.m3u8' },
+            { id: 'fx2', type: 'entertainment', group: 'FOX Movies', name: 'FOX ACTION', cat: 'Action', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/67423.m3u8' },
+
+            // Netflix
+            { id: 'nf1', type: 'entertainment', group: 'Netflix', name: 'NETFLIX 1', cat: 'Netflix', link: 'http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/213490?token=SRRQUkALGw8bUFNXBgAHAgMABAAEBQlVCVAFBwIPVgAKBwAABFNfAV8QSEcREERUVFw9XlIUCwEEV1IIDhoWRkFTSmxaBxsPGwNQVFJcDhMZExZeW1MTCgBRVgAFDgQEBgAUEUMKXRcDXBEJDkgUVE1FB0VYV11vVQMVWFRTFglcQ1RfH0FWW2ZWAQgDClITDxNTFRoUWENBRFlfQlpYHxBUUUdBAk1QGwgKEA4IGhNWXhdZQkRIEgtEInQVGhZWSkJdXUAKVlsbCEYREUYaE1xCPUVTRUVCVAcOVEUUDhECFBQRXgJBalpdCgsHB0JYWl8RFQwUAAABRE8TWllaWkZZSmxDCl0XA1wRCQ4Z' },
+            { id: 'nf2', type: 'entertainment', group: 'Netflix', name: 'NETFLIX 2', cat: 'Netflix', link: 'http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/213492?token=SRRQUkALGw8bUFNXBgAHAgMABAAEBQlVCVAFBwIPVgAKBwAABFNfAV8QSEcREERUVFw9XlIUCwEEV1IIDhoWRkFTSmxaBxsPGwNQVFJcDhMZExZeW1MTCgBRVgAFDgQEBgAUEUMKXRcDXBEJDkgUVE1FB0VYV11vVQMVWFRTFglcQ1RfH0FWW2ZWAQgDClITDxNTFRoUWENBRFlfQlpYHxBUUUdBAk1QGwgKEA4IGhNWXhdZQkRIEgtEInQVGhZWSkJdXUAKVlsbCEYREUYaE1xCPUVTRUVCVAcOVEUUDhECFBQRXgJBalpdCgsHB0JYWl8RFQwUAAABRE8TWllaWkZZSmxDCl0XA1wRCQ4Z' },
+            { id: 'nf3', type: 'entertainment', group: 'Netflix', name: 'NETFLIX 3', cat: 'Netflix', link: 'http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/213491?token=SRRQUkALGw8bUFNXBgAHAgMABAAEBQlVCVAFBwIPVgAKBwAABFNfAV8QSEcREERUVFw9XlIUCwEEV1IIDhoWRkFTSmxaBxsPGwNQVFJcDhMZExZeW1MTCgBRVgAFDgQEBgAUEUMKXRcDXBEJDkgUVE1FB0VYV11vVQMVWFRTFglcQ1RfH0FWW2ZWAQgDClITDxNTFRoUWENBRFlfQlpYHxBUUUdBAk1QGwgKEA4IGhNWXhdZQkRIEgtEInQVGhZWSkJdXUAKVlsbCEYREUYaE1xCPUVTRUVCVAcOVEUUDhECFBQRXgJBalpdCgsHB0JYWl8RFQwUAAABRE8TWllaWkZZSmxDCl0XA1wRCQ4Z' },
+
+            // Alwan Entertainment (ألوان الترفيهية - مجموعة جديدة)
+            { id: 'alwe1', type: 'entertainment', group: 'ألوان الترفيهية', name: 'ألوان ترفيهية 1', cat: 'Entertainment', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222225.m3u8' },
+            { id: 'alwe2', type: 'entertainment', group: 'ألوان الترفيهية', name: 'ألوان ترفيهية 2', cat: 'Entertainment', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222226.m3u8' },
+            { id: 'alwe3', type: 'entertainment', group: 'ألوان الترفيهية', name: 'ألوان ترفيهية 3', cat: 'Entertainment', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222227.m3u8' },
+            { id: 'alwe4', type: 'entertainment', group: 'ألوان الترفيهية', name: 'ألوان ترفيهية 4', cat: 'Entertainment', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222228.m3u8' },
+            { id: 'alwe5', type: 'entertainment', group: 'ألوان الترفيهية', name: 'ألوان ترفيهية 5', cat: 'Entertainment', link: 'http://ibo.lynxiptv.com:80/live/760495572073/4ZWyUoO4zA/222229.m3u8' },
+        ];
+
+        let state = {
+            currentTab: 'live',
+        };
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => splash.remove(), 600);
+            }, 1500);
+            updateCounts();
+            render();
+        });
+
+        function playChannel(url, name) {
+            showToast(name);
+            // فتح الرابط باستخدام بروتوكول vlc://
+            // ملاحظة: هذا يعمل فقط إذا كان تطبيق VLC مثبتًا ويدعم اعتراض الروابط
+            window.location.href = 'vlc://' + url;
+        }
+
+        function showToast(name) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = name;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function getIcon(name) {
+            name = name.toLowerCase();
+            if (name.includes('bein') && !name.includes('movie')) return 'fa-futbol';
+            if (name.includes('bein') && name.includes('movie')) return 'fa-film';
+            if (name.includes('fox') && name.includes('action')) return 'fa-fist-raised';
+            if (name.includes('fox')) return 'fa-film';
+            if (name.includes('starz')) return 'fa-star';
+            if (name.includes('mbc')) return 'fa-tv';
+            if (name.includes('netflix')) return 'fa-play-circle';
+            if (name.includes('fifa')) return 'fa-trophy';
+            if (name.includes('ufc')) return 'fa-dumbbell';
+            if (name.includes('ثمانية')) return 'fa-running';
+            if (name.includes('ألوان')) return 'fa-palette';
+            return 'fa-broadcast-tower';
+        }
+
+        function toggleGroup(headerElement) {
+            headerElement.classList.toggle('active');
+            const content = headerElement.nextElementSibling;
+            content.classList.toggle('show');
+        }
+
+        function setTab(tab) {
+            state.currentTab = tab;
+            
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if(tab === 'live') tabs[0].classList.add('active');
+            else tabs[1].classList.add('active');
+            
+            render();
+        }
+
+        function handleSearch() {
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('list-content');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = channels.filter(ch => {
+                const matchesSearch = ch.name.toLowerCase().includes(search);
+                return ch.type === state.currentTab && matchesSearch;
+            });
+
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-msg"><i class="fas fa-search"></i> لا توجد قنوات مطابقة لبحثك</div>`;
+                return;
+            }
+
+            const groupedChannels = {};
+            filtered.forEach(ch => {
+                const groupName = ch.group || 'أخرى';
+                if (!groupedChannels[groupName]) {
+                    groupedChannels[groupName] = [];
+                }
+                groupedChannels[groupName].push(ch);
+            });
+
+            // ترتيب المجموعات
+            const sortedKeys = Object.keys(groupedChannels).sort((a, b) => {
+                // ترتيب مخصص
+                if(a.includes('Starz')) return -1;
+                if(a.includes('beIN') && b.includes('Starz')) return 1;
+                if(a.includes('beIN')) return -1;
+                return 0;
+            });
+
+            sortedKeys.forEach(groupName => {
+                const groupWrapper = document.createElement('div');
+                groupWrapper.className = 'group-wrapper';
+
+                const header = document.createElement('div');
+                header.className = 'group-header';
+                
+                // فتح المجموعات تلقائيا إذا كان هناك بحث
+                if(search.length > 0 || groupName === 'Starz Play') {
+                    header.classList.add('active');
+                }
+                
+                header.onclick = function() { toggleGroup(this); };
+                
+                let groupIconClass = 'fa-folder';
+                if(groupName.includes('beIN') && groupName.includes('Sports')) groupIconClass = 'fa-futbol';
+                if(groupName.includes('beIN') && groupName.includes('Movies')) groupIconClass = 'fa-video';
+                if(groupName.includes('FOX')) groupIconClass = 'fa-film';
+                if(groupName.includes('Starz')) groupIconClass = 'fa-star';
+                if(groupName.includes('MBC')) groupIconClass = 'fa-tv';
+                if(groupName.includes('Eight')) groupIconClass = 'fa-running';
+                if(groupName.includes('Netflix')) groupIconClass = 'fa-play-circle';
+                if(groupName.includes('Alwan') || groupName.includes('ألوان')) groupIconClass = 'fa-palette';
+
+                header.innerHTML = `
+                    <div class="group-title">
+                        <div class="group-icon-box"><i class="fas ${groupIconClass}"></i></div>
+                        ${groupName}
+                    </div>
+                    <div class="group-arrow"><i class="fas fa-chevron-down"></i></div>
+                `;
+                
+                const content = document.createElement('div');
+                content.className = 'group-content';
+                if(search.length > 0 || groupName === 'Starz Play') content.classList.add('show');
+
+                groupedChannels[groupName].forEach((ch) => {
+                    const icon = getIcon(ch.name);
+                    const div = document.createElement('div');
+                    div.className = 'channel-item';
+                    
+                    div.innerHTML = `
+                        <div class="play-overlay" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:2" onclick="playChannel('${ch.link}', '${ch.name}')"></div>
+                        <div class="play-indicator"><i class="fas fa-play"></i></div>
+                        <div class="item-content">
+                            <div class="info">
+                                <h3>${ch.name}</h3>
+                                <p><i class="fas fa-tag fa-xs"></i> ${ch.cat}</p>
+                            </div>
+                            <div class="icon-box">
+                                <i class="fas ${icon}"></i>
+                            </div>
+                        </div>
+                    `;
+                    content.appendChild(div);
+                });
+
+                groupWrapper.appendChild(header);
+                groupWrapper.appendChild(content);
+                container.appendChild(groupWrapper);
+            });
+        }
+
+        function updateCounts() {
+            document.getElementById('count-live').innerText = channels.filter(c => c.type === 'live').length;
+            document.getElementById('count-ent').innerText = channels.filter(c => c.type === 'entertainment').length;
+        }
+
+    </script>
+</body>
+</html>
